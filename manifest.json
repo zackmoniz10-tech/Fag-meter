@@ -1,0 +1,12 @@
+{
+  "name": "Fag Meter",
+  "short_name": "Fag Meter",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "description": "A simple customizable +5 score meter.",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

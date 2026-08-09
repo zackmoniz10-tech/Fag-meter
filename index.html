@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fag Meter">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <title>Fag Meter</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;justify-content:center}
+    .app{width:min(520px,100%);padding:28px 20px 40px;text-align:center}
+    h1{font-size:38px;margin:10px 0 4px}
+    .subtitle{opacity:.65;margin-bottom:28px}
+    .name{font-size:28px;font-weight:700;min-height:38px;word-break:break-word}
+    .score{font-size:96px;font-weight:800;line-height:1;margin:18px 0 24px}
+    .meter{height:28px;background:#292929;border-radius:999px;overflow:hidden;margin-bottom:28px}
+    .fill{height:100%;width:0%;background:linear-gradient(90deg,#00d4ff,#7c3cff,#ff3d81);transition:width .25s ease}
+    button{border:0;border-radius:18px;color:#fff;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .add{width:100%;height:100px;font-size:42px;background:#7c3cff;box-shadow:0 8px 24px #0008}
+    .add:active{transform:scale(.98)}
+    .reset{margin-top:16px;background:#292929;padding:14px 24px;font-size:16px}
+    .settings{margin-top:34px;background:#1d1d1d;border-radius:20px;padding:20px;text-align:left}
+    label{display:block;font-weight:700;margin-bottom:8px}
+    input{width:100%;padding:15px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:17px;outline:none}
+    .save{width:100%;margin-top:12px;padding:14px;background:#333;font-size:16px}
+    .hint{font-size:13px;opacity:.5;margin-top:16px;line-height:1.4}
+  </style>
+</head>
+<body>
+<main class="app">
+  <h1>Fag Meter</h1>
+  <div class="subtitle">Customizable score meter</div>
+
+  <div class="name" id="personName">Someone</div>
+  <div class="score" id="score">0</div>
+  <div class="meter"><div class="fill" id="fill"></div></div>
+
+  <button class="add" id="add">+5</button>
+  <button class="reset" id="reset">Reset Score</button>
+
+  <section class="settings">
+    <label for="nameInput">Who is the meter for?</label>
+    <input id="nameInput" maxlength="40" placeholder="Enter a name">
+    <button class="save" id="saveName">Save Name</button>
+  </section>
+
+  <div class="hint">The score and name are saved automatically on this device.</div>
+</main>
+
+<script>
+  const scoreEl = document.getElementById('score');
+  const fillEl = document.getElementById('fill');
+  const nameEl = document.getElementById('personName');
+  const nameInput = document.getElementById('nameInput');
+
+  let score = Number(localStorage.getItem('fagMeterScore') || 0);
+  let person = localStorage.getItem('fagMeterName') || 'Someone';
+
+  function render() {
+    scoreEl.textContent = score;
+    nameEl.textContent = person;
+    nameInput.value = person === 'Someone' ? '' : person;
+    // Meter loops every 100 points, while the number remains the real total.
+    fillEl.style.width = (score % 100) + '%';
+    localStorage.setItem('fagMeterScore', score);
+    localStorage.setItem('fagMeterName', person);
+  }
+
+  document.getElementById('add').onclick = () => { score += 5; render(); };
+  document.getElementById('reset').onclick = () => {
+    if (confirm('Reset the meter to 0?')) { score = 0; render(); }
+  };
+  document.getElementById('saveName').onclick = () => {
+    const value = nameInput.value.trim();
+    person = value || 'Someone';
+    render();
+  };
+  nameInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('saveName').click();
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  render();
+</script>
+</body>
+</html>
